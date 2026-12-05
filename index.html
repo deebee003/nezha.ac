@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>root@nezha:~#</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --phosphor:#5dff8f;
+    --phosphor-dim:#2f9c58;
+    --phosphor-bright:#c9ffda;
+    --amber:#ffb000;
+    --red:#ff5a5a;
+    --bg:#03110a;
+    --screen-h: clamp(430px, 72vh, 760px);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:clamp(10px,2.5vw,34px);
+    background:
+      radial-gradient(70% 60% at 50% 35%, #14201a 0%, #070b09 55%, #000 100%);
+    font-family:"VT323", "Courier New", ui-monospace, monospace;
+    color:var(--phosphor);
+    overflow:auto;
+  }
+
+  /* ---------- the plastic monitor ---------- */
+  .monitor{
+    position:relative;
+    width:min(1180px,100%);
+    padding:clamp(10px,1.6vw,20px) clamp(10px,1.6vw,20px) clamp(26px,2.4vw,34px);
+    border-radius:20px;
+    background:
+      linear-gradient(175deg,#3b423d 0%,#232825 28%,#141817 62%,#0b0d0c 100%);
+    box-shadow:
+      0 50px 90px -20px rgba(0,0,0,.95),
+      0 2px 0 rgba(255,255,255,.06) inset,
+      0 -18px 40px rgba(0,0,0,.55) inset,
+      0 0 120px rgba(45,255,120,.05);
+  }
+  .monitor::before{ /* brand plate */
+    content:"NEZHA SYSTEMS  MODEL 1994-T";
+    position:absolute;
+    left:50%; bottom:clamp(8px,1vw,12px);
+    transform:translateX(-50%);
+    font-size:clamp(7px,.7vw,11px);
+    letter-spacing:.35em;
+    color:#5b6660;
+    text-shadow:0 1px 0 rgba(255,255,255,.08);
+    white-space:nowrap;
+    pointer-events:none;
+  }
+  .monitor::after{ /* power led */
+    content:"";
+    position:absolute;
+    right:clamp(16px,2vw,30px);
+    bottom:clamp(9px,1.1vw,15px);
+    width:9px;height:9px;border-radius:50%;
+    background:#4dff86;
+    box-shadow:0 0 12px 2px rgba(77,255,134,.85), 0 0 34px 6px rgba(77,255,134,.25);
+    animation:led 3.2s ease-in-out infinite;
+  }
+  @keyframes led{0%,100%{opacity:1}48%{opacity:.55}}
+
+  /* ---------- the glass ---------- */
+  .crt{
+    position:relative;
+    height:var(--screen-h);
+    border-radius:26px / 34px;
+    overflow:hidden;
+    background:
+      radial-gradient(120% 110% at 50% 45%, #062012 0%, #03110a 55%, #010805 100%);
+    box-shadow:
+      0 0 0 3px #0b0f0d inset,
+      0 0 0 5px #000 inset,
+      0 0 70px rgba(0,0,0,.95) inset,
+      0 0 140px rgba(45,255,120,.07) inset;
+    isolation:isolate;
+  }
+
+  #rain{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    opacity:.16;
+    z-index:0;
+    pointer-events:none;
+    filter:blur(.3px);
+  }
+
+  /* ---------- text layer ---------- */
+  #screen{
+    position:relative;
+    z-index:2;
+    height:100%;
+    padding:clamp(16px,2.2vw,30px) clamp(16px,2.6vw,36px) clamp(12px,1.6vw,22px);
+    overflow-y:auto;
+    overflow-x:hidden;
+    font-size:clamp(13px,1.42vw,19px);
+    line-height:1.42;
+    letter-spacing:.4px;
+    color:var(--phosphor);
+    text-shadow:
+      0 0 1px rgba(93,255,143,.95),
+      0 0 8px rgba(93,255,143,.45),
+      0 0 24px rgba(93,255,143,.18);
+    scrollbar-width:thin;
+    scrollbar-color:rgba(93,255,143,.35) transparent;
+    cursor:text;
+  }
+  #screen::-webkit-scrollbar{width:8px;}
+  #screen::-webkit-scrollbar-thumb{background:rgba(93,255,143,.28);border-radius:8px;}
+
+  .line{white-space:pre-wrap;word-break:break-word;min-height:1.42em;}
+  .line.dim{color:var(--phosphor-dim);text-shadow:0 0 6px rgba(93,255,143,.2);}
+  .line.ok{color:var(--phosphor-bright);}
+  .line.ok::after{content:"";}
+  .line.warn{color:var(--amber);text-shadow:0 0 8px rgba(255,176,0,.55);}
+  .line.err{color:var(--red);text-shadow:0 0 10px rgba(255,90,90,.55);}
+  .line.echo{color:var(--phosphor-bright);text-shadow:0 0 8px rgba(93,255,143,.6);}
+
+  .shout{
+    color:#eafff1;
+    font-size:clamp(18px,2.9vw,38px);
+    line-height:1.2;
+    letter-spacing:.5px;
+    text-shadow:
+      0 0 6px #5dff8f,
+      0 0 22px rgba(93,255,143,.8),
+      0 0 60px rgba(93,255,143,.4);
+    margin:.12em 0;
+  }
+  .shout .ex{color:#fff;}
+
+  pre.banner{
+    margin:clamp(8px,1.4vw,18px) 0 clamp(6px,1vw,12px);
+    font-family:inherit;
+    font-size:clamp(6.5px,1.16vw,12px);
+    line-height:1.06;
+    letter-spacing:0;
+    color:#d6ffe6;
+    text-shadow:
+      0 0 3px #5dff8f,
+      0 0 14px rgba(93,255,143,.75),
+      0 0 44px rgba(93,255,143,.4);
+    white-space:pre;
+    overflow:hidden;
+    opacity:0;
+  }
+  pre.banner.on{
+    opacity:1;
+    animation:glitchIn .55s steps(2,end) both, bannerPulse 5.5s ease-in-out 3s infinite;
+  }
+  @keyframes glitchIn{
+    0%{opacity:0;transform:translateX(-6px) skewX(8deg);filter:blur(3px);}
+    25%{opacity:.7;transform:translateX(6px) skewX(-6deg);filter:blur(1px);}
+    50%{opacity:.4;transform:translateX(-3px);filter:blur(2px);}
+    75%{opacity:1;transform:translateX(2px);filter:none;}
+    100%{opacity:1;transform:none;}
+  }
+  @keyframes bannerPulse{
+    0%,100%{text-shadow:0 0 3px #5dff8f,0 0 14px rgba(93,255,143,.7),0 0 44px rgba(93,255,143,.35);}
+    50%{text-shadow:0 0 4px #a9ffc4,0 0 22px rgba(93,255,143,.95),0 0 64px rgba(93,255,143,.55);}
+  }
+
+  /* ---------- prompt ---------- */
+  .cmdline{
+    display:none;
+    align-items:baseline;
+    gap:.5ch;
+    margin-top:clamp(10px,1.4vw,18px);
+    flex-wrap:nowrap;
+  }
+  .cmdline.on{display:flex;}
+  .ps1{
+    color:var(--phosphor-bright);
+    white-space:nowrap;
+    text-shadow:0 0 10px rgba(93,255,143,.7);
+  }
+  #cmd{
+    flex:1 1 auto;
+    min-width:4ch;
+    background:transparent;
+    border:0;
+    outline:0;
+    font:inherit;
+    color:var(--phosphor-bright);
+    text-shadow:0 0 10px rgba(93,255,143,.7);
+    caret-color:var(--phosphor);
+    padding:0;
+    letter-spacing:.4px;
+  }
+
+  /* ---------- embedded ANSI art ---------- */
+  .ansi-art{
+    margin:clamp(6px,1vw,14px) 0;
+    max-width:100%;
+    overflow-x:auto;
+    overflow-y:hidden;
+    text-shadow:none;
+    line-height:1;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(93,255,143,.35) transparent;
+  }
+  .ansi-art::-webkit-scrollbar{height:6px;}
+  .ansi-art::-webkit-scrollbar-thumb{background:rgba(93,255,143,.28);border-radius:8px;}
+  .ansi-art pre{
+    background:transparent !important;
+    color:#fff !important;
+    padding:0 !important;
+    margin:0 !important;
+    font-family:'Courier New',Courier,monospace !important;
+    font-size:clamp(5px,1.05vw,12px) !important;
+    line-height:1.17 !important;
+    letter-spacing:0 !important;
+    display:inline-block;
+  }
+
+  /* ---------- overlays ---------- */
+  .scanlines{
+    position:absolute; inset:0; z-index:3; pointer-events:none;
+    background:repeating-linear-gradient(
+      to bottom,
+      rgba(0,0,0,.32) 0px,
+      rgba(0,0,0,.32) 1px,
+      rgba(0,0,0,0) 2px,
+      rgba(0,0,0,0) 4px);
+    opacity:.75;
+    animation:roll 9s linear infinite;
+  }
+  @keyframes roll{0%{background-position-y:0}100%{background-position-y:8px}}
+
+  .sweep{
+    position:absolute; left:-10%; width:120%; height:26%;
+    z-index:4; pointer-events:none;
+    background:linear-gradient(to bottom,
+      rgba(93,255,143,0) 0%,
+      rgba(93,255,143,.045) 45%,
+      rgba(93,255,143,.10) 50%,
+      rgba(93,255,143,.045) 55%,
+      rgba(93,255,143,0) 100%);
+    animation:sweep 7.5s linear infinite;
+  }
+  @keyframes sweep{0%{top:-30%}100%{top:125%}}
+
+  .vignette{
+    position:absolute; inset:0; z-index:5; pointer-events:none;
+    background:
+      radial-gradient(115% 100% at 50% 48%,
+        rgba(0,0,0,0) 52%,
+        rgba(0,0,0,.35) 78%,
+        rgba(0,0,0,.78) 100%);
+    box-shadow:0 0 90px 20px rgba(0,0,0,.7) inset;
+  }
+  .glare{
+    position:absolute; inset:0; z-index:6; pointer-events:none;
+    background:linear-gradient(125deg,
+      rgba(255,255,255,.055) 0%,
+      rgba(255,255,255,.015) 22%,
+      rgba(255,255,255,0) 40%);
+    mix-blend-mode:screen;
+  }
+  .flicker{
+    position:absolute; inset:0; z-index:7; pointer-events:none;
+    background:rgba(93,255,143,.035);
+    animation:flicker 4.2s steps(1,end) infinite;
+    mix-blend-mode:overlay;
+  }
+  @keyframes flicker{
+    0%,96%,100%{opacity:0}
+    96.4%{opacity:.55}
+    96.8%{opacity:0}
+    97.2%{opacity:.35}
+    97.6%{opacity:0}
+  }
+
+  .cursorblk{
+    display:inline-block;
+    width:.62em; height:1.05em;
+    transform:translateY(.16em);
+    background:var(--phosphor);
+    box-shadow:0 0 14px rgba(93,255,143,.8);
+    animation:blink 1.05s steps(1,end) infinite;
+  }
+  @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+  @media (max-height:660px){
+    :root{--screen-h:64vh;}
+    body{align-items:flex-start;}
+  }
+  @media (max-width:560px){
+    :root{--screen-h:74vh;}
+    .monitor{padding:8px 8px 24px;border-radius:14px;}
+    .crt{border-radius:16px / 22px;}
+    #screen{letter-spacing:.2px;}
+    .monitor::before{display:none;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .scanlines,.sweep,.flicker,.monitor::after{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="monitor">
+  <div class="crt">
+    <canvas id="rain"></canvas>
+
+    <div id="screen">
+      <div id="out"></div>
+      <div class="cmdline" id="cmdline">
+        <span class="ps1">root@nezha:~#</span>
+        <input id="cmd" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="terminal input">
+      </div>
+    </div>
+
+    <div class="scanlines"></div>
+    <div class="sweep"></div>
+    <div class="vignette"></div>
+    <div class="glare"></div>
+    <div class="flicker"></div>
+  </div>
+</div>
+
+<template id="tpl-art">
+<pre style="font-family:'Courier New',Courier,monospace;font-size:12px;line-height:1.17;white-space:pre;background-color:#000;color:#fff;padding:8px;margin:0;"><span style="color:#0000AA">▄▄▄</span><span style="color:#0000AA;background-color:#AAAAAA">▀▀▀</span><span style="color:#0000AA">█</span><span style="color:#AAAAAA">                                         </span><span style="color:#0000AA">▄▄▄</span><span style="color:#0000AA;background-color:#AAAAAA">▀▀▀</span><span style="color:#0000AA">█</span><span style="color:#AAAAAA">                               </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA">▀</span><span style="color:#0000AA">▄▄▄█▀</span>
+<span style="color:#AAAAAA"> </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA">   </span><span style="color:#0000AA">█</span><span style="color:#AAAAAA">                                           </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA">   </span><span style="color:#0000AA">█</span><span style="color:#AAAAAA">                                 </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA">   </span><span style="color:#0000AA">█</span><span style="color:#AAAAAA"> </span>
+<span style="color:#AAAAAA"> </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA"> ░ </span><span style="color:#0000AA">█</span><span style="color:#AAAAAA">            </span><span style="color:#0000AA">▄</span><span style="color:#0000AA;background-color:#AAAAAA">▀▀</span><span style="color:#AAAAAA">▒▀▀▄</span><span style="color:#0000AA">█</span><span style="color:#AAAAAA;background-color:#0000AA">▄▄</span><span style="color:#0000AA">▄▄▄</span><span style="color:#AAAAAA">   </span><span style="color:#000000;background-color:#0000AA">▀</span><span style="color:#AAAAAA;background-color:#0000AA">▄▄▄▀▀▀▄▄▄</span><span style="color:#0000AA">▄▄</span><span style="color:#AAAAAA">   </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA"> ░ </span><span style="color:#0000AA">█</span><span style="color:#AAAAAA">    </span><span style="color:#0000AA">▄▄</span><span style="color:#AAAAAA;background-color:#0000AA">▄▄</span><span style="color:#0000AA">▄</span><span style="color:#AAAAAA">   </span><span style="color:#0000AA">▄</span><span style="color:#0000AA;background-color:#AAAAAA">▀▀</span><span style="color:#AAAAAA;background-color:#0000AA">█▀▀█</span><span style="color:#0000AA;background-color:#AAAAAA">▀</span><span style="color:#AAAAAA;background-color:#0000AA">▄</span><span style="color:#0000AA">▄</span><span style="color:#AAAAAA">           </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA"> ░ </span><span style="color:#0000AA">█</span><span style="color:#AAAAAA"> </span>
+<span style="color:#AAAAAA"> </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA">░▒░</span><span style="color:#0000AA">█</span><span style="color:#AAAAAA">           </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA"> ░ </span><span style="color:#0000AA">█</span><span style="color:#AAAAAA">   ░</span><span style="color:#AAAAAA;background-color:#0000AA">█▓█</span><span style="color:#0000AA">█</span><span style="color:#AAAAAA">   </span><span style="color:#0000AA">█</span><span style="color:#AAAAAA;background-color:#0000AA">█▓█</span><span style="color:#0000AA">█</span><span style="color:#AAAAAA">    </span><span style="color:#0000AA">█</span><span style="color:#AAAAAA;background-color:#0000AA">▀▓▀</span><span style="color:#0000AA">▌</span><span style="color:#AAAAAA">  </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA">░▒░</span><span style="color:#0000AA">█</span><span style="color:#AAAAAA">  </span><span style="color:#0000AA">▄</span><span style="color:#AAAAAA;background-color:#0000AA">▄▓▀</span><span style="color:#0000AA">▀▀</span><span style="color:#AAAAAA">   </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA"> ░</span><span style="color:#AAAAAA;background-color:#0000AA">▒</span><span style="color:#0000AA">█</span><span style="color:#AAAAAA">  </span><span style="color:#AAAAAA;background-color:#0000AA">▒█▓█</span><span style="color:#AA00AA;background-color:#0000AA">░</span><span style="color:#AAAAAA">      </span><span style="color:#0000AA">▄▄▄</span><span style="color:#AAAAAA"> </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA">░▒░</span><span style="color:#0000AA">█</span><span style="color:#AAAAAA"> </span>
+<span style="color:#AAAAAA"> </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA">▒▓▒</span><span style="color:#AAAAAA">▄▀▀▓</span><span style="color:#AAAAAA;background-color:#0000AA">▄▄▄</span><span style="color:#0000AA">■▄</span><span style="color:#AAAAAA">  </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA">░▒░</span><span style="color:#0000AA">█</span><span style="color:#AAAAAA">    </span><span style="color:#0000AA">█</span><span style="color:#AAAAAA;background-color:#0000AA">▓▒▓</span><span style="color:#0000AA">█</span><span style="color:#AAAAAA">  </span><span style="color:#0000AA">█</span><span style="color:#AAAAAA;background-color:#0000AA">▓▒▓ </span><span style="color:#AAAAAA">      </span><span style="color:#0000AA">▀▀▀</span><span style="color:#AAAAAA">   </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA">▒▓▒</span><span style="color:#AAAAAA">▄▀▀▓██</span><span style="color:#AAAAAA;background-color:#0000AA">▄</span><span style="color:#0000AA">■▄</span><span style="color:#AAAAAA">  </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA">▒░▒</span><span style="color:#AAAAAA;background-color:#0000AA">░</span><span style="color:#AAAAAA">   </span><span style="color:#AAAAAA;background-color:#0000AA">░▓▀▀</span><span style="color:#0000AA">▀</span><span style="color:#AAAAAA">   </span><span style="color:#0000AA">▄</span><span style="color:#AAAAAA;background-color:#0000AA">▄</span><span style="color:#0000AA;background-color:#AAAAAA">▀▀</span><span style="color:#AAAAAA;background-color:#0000AA">▀▀▄</span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA">▒▓▒</span><span style="color:#0000AA">█</span><span style="color:#AAAAAA"> </span>
+<span style="color:#AAAAAA"> </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA">▓█▓</span><span style="color:#AA00AA;background-color:#0000AA">░</span><span style="color:#AAAAAA">  </span><span style="color:#0000AA">▐</span><span style="color:#AAAAAA;background-color:#0000AA">▐</span><span style="color:#0000AA;background-color:#AAAAAA">░</span><span style="color:#AAAAAA;background-color:#0000AA">▓█▌</span><span style="color:#0000AA">▌</span><span style="color:#AAAAAA"> </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA">▒▓▒</span><span style="color:#0000AA">█</span><span style="color:#AAAAAA">    </span><span style="color:#0000AA">█</span><span style="color:#AAAAAA;background-color:#0000AA">▒░▒</span><span style="color:#AA00AA;background-color:#0000AA">░</span><span style="color:#AAAAAA">  </span><span style="color:#0000AA">█</span><span style="color:#AAAAAA;background-color:#0000AA">▒░▒</span><span style="color:#0000AA">▓</span><span style="color:#AAAAAA">            </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA">▓█▓</span><span style="color:#AA00AA;background-color:#0000AA">░</span><span style="color:#AAAAAA">  </span><span style="color:#0000AA">▐</span><span style="color:#AAAAAA;background-color:#0000AA">▐</span><span style="color:#0000AA;background-color:#AAAAAA">░</span><span style="color:#AAAAAA;background-color:#0000AA">▓█▌</span><span style="color:#0000AA">▌</span><span style="color:#AAAAAA"> </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA">▒▓▒</span><span style="color:#0000AA">█▀■▀▀▀</span><span style="color:#AAAAAA">     </span><span style="color:#AA00AA;background-color:#0000AA">░</span><span style="color:#0000AA;background-color:#AAAAAA"> ▒░</span><span style="color:#0000AA">█</span><span style="color:#AAAAAA">  </span><span style="color:#0000AA">██</span><span style="color:#0000AA;background-color:#AAAAAA">▓█▓</span><span style="color:#0000AA">█</span><span style="color:#AAAAAA"> </span>
+<span style="color:#AAAAAA"> </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#0000AA"> </span><span style="color:#5555FF;background-color:#0000AA">░ </span><span style="color:#AA00AA;background-color:#0000AA">▒</span><span style="color:#AAAAAA">   </span><span style="color:#0000AA">█</span><span style="color:#AAAAAA;background-color:#0000AA">▓▒▓█</span><span style="color:#AA00AA;background-color:#0000AA">░</span><span style="color:#AAAAAA"> </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA">▓█▓</span><span style="color:#0000AA">█</span><span style="color:#AAAAAA">    </span><span style="color:#0000AA">█</span><span style="color:#AAAAAA;background-color:#0000AA">░ ░</span><span style="color:#AA00AA;background-color:#0000AA">▒</span><span style="color:#AAAAAA">  </span><span style="color:#0000AA">█</span><span style="color:#AAAAAA;background-color:#0000AA">░ ░</span><span style="color:#0000AA">▓</span><span style="color:#AAAAAA">    </span><span style="color:#0000AA">█</span><span style="color:#5555FF;background-color:#0000AA">░</span><span style="color:#0000AA">██▄</span><span style="color:#AAAAAA">   </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#0000AA"> </span><span style="color:#5555FF;background-color:#0000AA">░ </span><span style="color:#AA00AA;background-color:#0000AA">▒</span><span style="color:#AAAAAA">   </span><span style="color:#0000AA">█</span><span style="color:#AAAAAA;background-color:#0000AA">▓▒▓█</span><span style="color:#AA00AA;background-color:#0000AA">░</span><span style="color:#AAAAAA"> </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AAAAAA">▓█▓</span><span style="color:#AA00AA;background-color:#0000AA">░</span><span style="color:#AAAAAA">    </span><span style="color:#0000AA">▄▄■▄</span><span style="color:#AAAAAA">  </span><span style="color:#AAAAAA;background-color:#0000AA">▐</span><span style="color:#0000AA;background-color:#AAAAAA">░▓▒</span><span style="color:#0000AA">▌</span><span style="color:#AAAAAA">  </span><span style="color:#0000AA">▐</span><span style="color:#AA00AA;background-color:#0000AA">░</span><span style="color:#0000AA;background-color:#AA5500">█</span><span style="color:#5555FF;background-color:#0000AA">░</span><span style="color:#0000AA;background-color:#AAAAAA">█</span><span style="color:#0000AA">█▌</span>
+<span style="color:#AAAAAA"> </span><span style="color:#0000AA">█</span><span style="color:#5555FF;background-color:#0000AA">░▒░</span><span style="color:#AA00AA;background-color:#0000AA">▓</span><span style="color:#AAAAAA">   </span><span style="color:#0000AA">█</span><span style="color:#AAAAAA;background-color:#0000AA">▒░░▒</span><span style="color:#AA00AA;background-color:#0000AA">▒</span><span style="color:#AAAAAA">  </span><span style="color:#0000AA">█</span><span style="color:#5555FF;background-color:#0000AA">░▒░ </span><span style="color:#0000AA">▄</span><span style="color:#AAAAAA"> </span><span style="color:#AA00AA">▄</span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#0000AA"> </span><span style="color:#5555FF;background-color:#0000AA">░ </span><span style="color:#AA00AA;background-color:#0000AA">▓</span><span style="color:#AAAAAA">   </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#0000AA"> </span><span style="color:#5555FF;background-color:#0000AA">░▒ </span><span style="color:#0000AA">▄▄</span><span style="color:#5555FF;background-color:#0000AA">░░▒░</span><span style="color:#AA00AA;background-color:#0000AA">▓</span><span style="color:#AA00AA">■</span><span style="color:#AAAAAA">   </span><span style="color:#0000AA">█</span><span style="color:#5555FF;background-color:#0000AA">░▒░</span><span style="color:#AA00AA;background-color:#0000AA">▓</span><span style="color:#AAAAAA">   </span><span style="color:#0000AA">█</span><span style="color:#AAAAAA;background-color:#0000AA">▒░░▒</span><span style="color:#AA00AA;background-color:#0000AA">▒</span><span style="color:#AAAAAA">  </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#0000AA"> </span><span style="color:#5555FF;background-color:#0000AA">░</span><span style="color:#AA00AA;background-color:#0000AA">▒</span><span style="color:#0000AA">▄</span><span style="color:#AAAAAA"> </span><span style="color:#0000AA">▄</span><span style="color:#5555FF;background-color:#0000AA">▒░░▒</span><span style="color:#AA00AA;background-color:#0000AA">▓</span><span style="color:#AA00AA">▌</span><span style="color:#AAAAAA"> </span><span style="color:#AA00AA;background-color:#0000AA">▓</span><span style="color:#0000AA;background-color:#AAAAAA">▓</span><span style="color:#0000AA;background-color:#0000AA"> </span><span style="color:#0000AA;background-color:#AAAAAA">▓▓</span><span style="color:#AAAAAA">   </span><span style="color:#AA00AA;background-color:#0000AA">▒</span><span style="color:#5555FF;background-color:#0000AA">░▒░</span><span style="color:#0000AA">█▌</span>
+<span style="color:#AAAAAA"> </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AA00AA">▀▀▀ </span><span style="color:#AAAAAA">   </span><span style="color:#0000AA">█</span><span style="color:#5555FF;background-color:#0000AA">░</span><span style="color:#AA00AA;background-color:#0000AA">▄▄▄▓</span><span style="color:#AAAAAA">    </span><span style="color:#0000AA">▀</span><span style="color:#AA00AA">▀▀▀▀</span><span style="color:#AAAAAA">  </span><span style="color:#AA00AA">▀■</span><span style="color:#AA00AA;background-color:#0000AA">▄</span><span style="color:#AA00AA">█▄</span><span style="color:#AAAAAA">    </span><span style="color:#0000AA">▀▀▀</span><span style="color:#AA00AA">■▀▀▀▀▀</span><span style="color:#AAAAAA">     </span><span style="color:#0000AA">█</span><span style="color:#0000AA;background-color:#AA00AA">▀▀▀ </span><span style="color:#AAAAAA">   </span><span style="color:#0000AA">█</span><span style="color:#5555FF;background-color:#0000AA">░</span><span style="color:#AA00AA;background-color:#0000AA">▄▄▄▓</span><span style="color:#AAAAAA">    </span><span style="color:#AA00AA">▀</span><span style="color:#AA00AA;background-color:#0000AA">▄▄▄▄</span><span style="color:#AA00AA">▀▀▀▀</span><span style="color:#AAAAAA">    </span><span style="color:#000000;background-color:#AA00AA">▄</span><span style="color:#0000AA;background-color:#AA00AA">▀▀▀▀</span><span style="color:#AA00AA;background-color:#0000AA">▄▄▄</span><span style="color:#0000AA;background-color:#AA00AA">▀</span><span style="color:#5555FF;background-color:#AA00AA">▀</span><span style="color:#AA00AA">▀▀</span><span style="color:#AAAAAA"> </span>
+<span style="color:#0000AA">▀▀</span><span style="color:#AAAAAA">     </span><span style="color:#0000AA">■▀</span><span style="color:#AA00AA">▀▀</span><span style="color:#AAAAAA">                                     </span><span style="color:#0000AA">▀▀</span><span style="color:#AAAAAA">     </span><span style="color:#0000AA">■▀</span><span style="color:#AA00AA">▀▀</span><span style="color:#AAAAAA">                                  </span></pre>
+</template>
+
+<script>
+(function(){
+  "use strict";
+
+  const out      = document.getElementById('out');
+  const screenEl = document.getElementById('screen');
+  const cmdline  = document.getElementById('cmdline');
+  const input    = document.getElementById('cmd');
+
+  /* ------------------------------------------------ utils */
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function scrollBottom(){
+    screenEl.scrollTop = screenEl.scrollHeight;
+  }
+
+  let audioOn = true;
+  let actx = null;
+
+  function ensureAudio(){
+    try{
+      if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if(actx.state === 'suspended') actx.resume();
+    }catch(e){ /* no sound for you */ }
+  }
+
+  function clickSound(kind){
+    if(!audioOn || !actx || actx.state !== 'running') return;
+    try{
+      const t = actx.currentTime;
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = kind === 'enter' ? 'square' : 'triangle';
+      o.frequency.value = kind === 'enter'
+        ? 280
+        : 720 + Math.random() * 420;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(kind === 'enter' ? 0.035 : 0.012, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + (kind === 'enter' ? 0.06 : 0.028));
+      o.connect(g).connect(actx.destination);
+      o.start(t);
+      o.stop(t + 0.08);
+    }catch(e){}
+  }
+
+  function addLine(cls){
+    const el = document.createElement('div');
+    el.className = 'line' + (cls ? ' ' + cls : '');
+    out.appendChild(el);
+    return el;
+  }
+
+  function print(text, cls){
+    const el = addLine(cls);
+    el.textContent = text;
+    scrollBottom();
+    return el;
+  }
+
+  async function type(text, opts){
+    opts = opts || {};
+    const cls   = opts.cls || '';
+    const speed = opts.speed == null ? 12 : opts.speed;
+    const sound = opts.sound !== false;
+    const el = addLine(cls);
+    for (let i = 0; i < text.length; i++){
+      el.textContent += text[i];
+      if (sound && i % 2 === 0) clickSound('key');
+      if (i % 3 === 0) scrollBottom();
+      if (reduceMotion){ continue; }
+      await sleep(typeof speed === 'function' ? speed() : speed);
+    }
+    scrollBottom();
+    return el;
+  }
+
+  /* ------------------------------------------------ green rain */
+  const canvas = document.getElementById('rain');
+  const ctx2d  = canvas.getContext('2d');
+  const GLYPHS = 'ﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘｱﾎﾃﾏｹﾒｴｶｷﾑﾕﾗｾﾈｽﾀﾇﾍ012345789Z:."=*+-<>¦｜'.split('');
+  let cols = [], fontSize = 16, rainOn = true, lastFrame = 0;
+
+  function sizeRain(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width  = Math.floor(canvas.clientWidth * dpr);
+    canvas.height = Math.floor(canvas.clientHeight * dpr);
+    ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fontSize = Math.max(12, Math.round(canvas.clientWidth / 78));
+    const n = Math.ceil(canvas.clientWidth / fontSize);
+    cols = new Array(n).fill(0).map(() => Math.random() * (canvas.clientHeight / fontSize));
+  }
+
+  function rainFrame(ts){
+    requestAnimationFrame(rainFrame);
+    if (!rainOn || reduceMotion) return;
+    if (ts - lastFrame < 55) return;
+    lastFrame = ts;
+
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    ctx2d.fillStyle = 'rgba(2,10,6,0.13)';
+    ctx2d.fillRect(0, 0, w, h);
+    ctx2d.font = fontSize + 'px "VT323", monospace';
+    ctx2d.textBaseline = 'top';
+
+    for (let i = 0; i < cols.length; i++){
+      const ch = GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      const x = i * fontSize;
+      const y = cols[i] * fontSize;
+      ctx2d.fillStyle = Math.random() < 0.06 ? 'rgba(210,255,225,0.9)' : 'rgba(93,255,143,0.55)';
+      ctx2d.fillText(ch, x, y);
+      if (y > h && Math.random() > 0.975) cols[i] = 0;
+      cols[i] += 0.55;
+    }
+  }
+
+  /* ------------------------------------------------ boot */
+  const BANNER = [
+    '██   ██  █████   ██████ ██   ██ ███████ ██████ ',
+    '██   ██ ██   ██ ██      ██  ██  ██      ██   ██',
+    '███████ ███████ ██      █████   █████   ██   ██',
+    '██   ██ ██   ██ ██      ██  ██  ██      ██   ██',
+    '██   ██ ██   ██  ██████ ██   ██ ███████ ██████ '
+  ].join('\n');
+
+  const BOOT = [
+    { t:'NEZHA-OS v3.14.0   (c) 1994 NEZHA SYSTEMS INC.', c:'dim',  s:9,  d:110 },
+    { t:'BIOS ............ 640K BASEPHOSPHOR DETECTED',   c:'dim',  s:7,  d:70  },
+    { t:'',                                               c:'',     s:0,  d:40  },
+    { t:'[  OK  ] mounted /dev/hacked',                    c:'ok',   s:7,  d:60  },
+    { t:'[  OK  ] loaded kernel 3.14-raid',                c:'ok',   s:7,  d:60  },
+    { t:'[  OK  ] resolved target: nezha.website',         c:'ok',   s:7,  d:90  },
+    { t:'[  OK  ] firewall: beer can full of holes',       c:'ok',   s:7,  d:90  },
+    { t:'[  OK  ] privileges escalated to root',           c:'ok',   s:7,  d:110 },
+    { t:'',                                               c:'',     s:0,  d:70  }
+  ];
+
+  async function progressBar(){
+    const el = addLine('');
+    const W = 26;
+    for (let p = 0; p <= 100; p += 2){
+      const f = Math.round(p / 100 * W);
+      el.textContent = 'INJECTING PAYLOAD  [' + '█'.repeat(f) + '░'.repeat(W - f) + '] ' + String(p).padStart(3, ' ') + '%';
+      if (p % 6 === 0) clickSound('key');
+      scrollBottom();
+      await sleep(reduceMotion ? 0 : 26 + Math.random() * 46);
+    }
+    el.textContent = 'INJECTING PAYLOAD  [' + '█'.repeat(W) + '] 100%  >> COMPLETE';
+    el.className = 'line ok';
+    scrollBottom();
+  }
+
+  /* ------------------------------------------------ ANSI art */
+  const artTpl = document.getElementById('tpl-art');
+
+  function showArt(){
+    const wrap = document.createElement('div');
+    wrap.className = 'ansi-art';
+    wrap.appendChild(artTpl.content.cloneNode(true));
+    out.appendChild(wrap);
+    scrollBottom();
+    return wrap;
+  }
+
+  async function boot(){
+    sizeRain();
+    requestAnimationFrame(rainFrame);
+
+    await sleep(320);
+
+    for (const l of BOOT){
+      if (l.t === '') addLine(l.c);
+      else await type(l.t, { cls:l.c, speed:l.s });
+      await sleep(reduceMotion ? 0 : l.d);
+    }
+
+    await progressBar();
+    await sleep(260);
+
+    await type('> UNAUTHORIZED ACCESS DETECTED', { cls:'warn', speed:16 });
+    await type('> TRACING ROUTE BACK TO SENDER ......', { cls:'warn', speed:13 });
+    await sleep(420);
+    await type('> TRACE FAILED.  nobody is home.  nice try.', { cls:'err', speed:13 });
+    await sleep(300);
+
+    await type('> evidence captured from nezha.website:', { cls:'dim', speed:10 });
+    await sleep(180);
+    showArt();
+    await sleep(reduceMotion ? 0 : 900);
+
+    const pre = document.createElement('pre');
+    pre.className = 'banner';
+    pre.textContent = BANNER;
+    out.appendChild(pre);
+    scrollBottom();
+    requestAnimationFrame(() => pre.classList.add('on'));
+    await sleep(reduceMotion ? 0 : 700);
+
+    await type('yo yo yo nezha,', { cls:'shout', speed:44 });
+    await type('so yeah! i hacked your website.', { cls:'shout', speed:34 });
+    await sleep(260);
+
+    await type('log saved: /var/log/nezha-got-hacked.log', { cls:'dim', speed:9 });
+    await type("type 'help' if you want the receipts.", { cls:'dim', speed:9 });
+    await sleep(160);
+
+    cmdline.classList.add('on');
+    scrollBottom();
+    if (window.matchMedia('(hover:hover)').matches){
+      setTimeout(() => input.focus({ preventScroll:true }), 60);
+    }
+  }
+
+  /* ------------------------------------------------ commands */
+  const FILES = {
+    'todo.txt':
+      '1. build a website\n' +
+      '2. get hacked immediately\n' +
+      '3. pretend it never happened',
+    '.ssh/id_rsa':
+      '-----BEGIN OPENSSH PRIVATE KEY-----\n' +
+      'lol no. you think I am leaving the keys in the crontab?\n' +
+      '-----END OPENSSH PRIVATE KEY-----'
+  };
+
+  function lines(text, cls){
+    const el = addLine(cls);
+    el.textContent = text;
+    scrollBottom();
+    return el;
+  }
+
+  async function runCommand(raw){
+    const cmd = raw.trim();
+
+    if (cmd === '') return;
+
+    const echo = addLine('echo');
+    echo.textContent = 'root@nezha:~# ' + cmd;
+    scrollBottom();
+    clickSound('enter');
+
+    const parts = cmd.split(/\s+/);
+    const name  = parts[0].toLowerCase();
+    const arg   = parts.slice(1).join(' ');
+    await sleep(70);
+
+    switch (name){
+      case 'help':
+        lines('available commands:', 'ok');
+        lines('  help        this exact thing');
+        lines('  whoami      identity crisis');
+        lines('  nezha       say hi to the host');
+        lines('  ls          list the damage');
+        lines('  cat <file>  read my diary (try: cat todo.txt)');
+        lines('  hack        run it again, why not');
+        lines('  art         reprint the ANSI evidence');
+        lines('  matrix      toggle the green rain');
+        lines('  sound       toggle keyboard clicks');
+        lines('  date        time is a construct');
+        lines('  sudo        try it');
+        lines('  clear       destroy evidence');
+        lines('  exit        i dare you');
+        break;
+
+      case 'whoami':
+        lines('uid=0(root) gid=0(root) groups=0(root),999(nezha)', 'ok');
+        break;
+
+      case 'nezha':
+        lines('nezha, if you are reading this: it was me.', 'ok');
+        lines('it was always me. now go change your password.', 'dim');
+        break;
+
+      case 'ls':
+      case 'dir':
+        lines('website/   secrets/   .ssh/   backups/   todo.txt', 'ok');
+        break;
+
+      case 'cat':
+        if (!arg){
+          lines('cat: what am i, a mind reader? give me a file.', 'err');
+          break;
+        }
+        if (Object.prototype.hasOwnProperty.call(FILES, arg)){
+          lines(FILES[arg], 'ok');
+        } else if (arg === 'website/index.html'){
+          lines('<!-- yo yo yo nezha. yeah. i hacked it. -->', 'ok');
+        } else {
+          lines('cat: ' + arg + ': no such file or directory', 'err');
+        }
+        break;
+
+      case 'hack':
+        lines('re-running the whole thing for fun...', 'dim');
+        await progressBar();
+        lines('still hacked. still your website. still my terminal.', 'ok');
+        break;
+
+      case 'art':
+      case 'ansi':
+        lines('reassembling the ANSI evidence...', 'dim');
+        showArt();
+        await sleep(120);
+        lines('93 columns wide, 6 colors, straight from the scene.', 'dim');
+        break;
+
+      case 'matrix':
+        rainOn = !rainOn;
+        if (!rainOn){ ctx2d.clearRect(0, 0, canvas.width, canvas.height); }
+        lines('green rain: ' + (rainOn ? 'ON' : 'OFF'), 'ok');
+        break;
+
+      case 'sound':
+        audioOn = !audioOn;
+        ensureAudio();
+        lines('keyboard clicks: ' + (audioOn ? 'ON' : 'OFF'), 'ok');
+        break;
+
+      case 'date':
+        lines('Thu Jan  1 00:00:00 1994', 'ok');
+        lines('(892 years of uptime. do not ask.)', 'dim');
+        break;
+
+      case 'sudo':
+      case 'su':
+        lines('sudo: you are already root, nezha. it is not a promotion.', 'err');
+        break;
+
+      case 'rm':
+        lines('rm: nice try. the site stays hacked.', 'err');
+        break;
+
+      case 'exit':
+      case 'logout':
+      case 'quit':
+        lines('there is no exit. only the terminal.', 'warn');
+        lines('and the terminal says hi.', 'dim');
+        break;
+
+      case 'clear':
+      case 'cls':
+        out.innerHTML = '';
+        break;
+
+      case 'echo':
+        lines(arg || '', 'ok');
+        break;
+
+      default:
+        lines('bash: ' + name + ': command not found', 'err');
+        lines("type 'help' before you embarrass yourself further.", 'dim');
+    }
+
+    await sleep(40);
+    scrollBottom();
+  }
+
+  /* ------------------------------------------------ input wiring */
+  document.addEventListener('pointerdown', ensureAudio, { once:true });
+  document.addEventListener('keydown', ensureAudio, { once:true });
+
+  input.addEventListener('keydown', async function(e){
+    if (e.key !== 'Enter') return;
+    const value = input.value;
+    input.value = '';
+    input.disabled = true;
+    await runCommand(value);
+    input.disabled = false;
+    input.focus({ preventScroll:true });
+  });
+
+  screenEl.addEventListener('pointerdown', function(e){
+    if (e.target !== input) input.focus({ preventScroll:true });
+  });
+
+  window.addEventListener('resize', sizeRain);
+
+  boot();
+})();
+</script>
+</body>
+</html>
